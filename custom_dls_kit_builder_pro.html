@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom DLS Kit Maker</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#111827;
+      --panel2:#182235;
+      --line:#2b3648;
+      --text:#f8fafc;
+      --muted:#9fb0c9;
+      --accent:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:linear-gradient(180deg,#08101e 0%, #101827 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1320px;margin:0 auto;padding:22px}
+    .topbar{margin-bottom:16px}
+    .topbar h1{margin:0 0 8px;font-size:34px;line-height:1.15}
+    .topbar p{margin:0;color:var(--muted);line-height:1.6;max-width:920px}
+    .grid{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}
+    .panel{
+      background:rgba(17,24,39,.96);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:0 14px 34px rgba(0,0,0,.22);
+    }
+    .panel h2{margin:0 0 12px;font-size:22px}
+    .group{
+      border:1px solid rgba(154,167,190,.14);
+      background:rgba(255,255,255,.02);
+      border-radius:14px;
+      padding:14px;
+      margin-bottom:14px;
+    }
+    .group:last-child{margin-bottom:0}
+    .group h3{margin:0 0 10px;font-size:15px;color:#e5ecf6}
+    .row2,.row3{display:grid;gap:10px}
+    .row2{grid-template-columns:1fr 1fr}
+    .row3{grid-template-columns:1fr 1fr 1fr}
+    .field{display:grid;gap:6px;margin-bottom:10px}
+    .field:last-child{margin-bottom:0}
+    label{font-size:13px;color:var(--muted)}
+    input[type="text"],select,input[type="number"]{
+      width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+      background:#0a1220;color:var(--text);outline:none;
+    }
+    input[type="color"]{width:100%;height:44px;border:none;padding:0;background:none;cursor:pointer}
+    input[type="file"]{
+      width:100%;padding:10px;border:1px dashed var(--line);border-radius:10px;background:#0a1220;color:var(--muted)
+    }
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    button{
+      border:none;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;transition:.18s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    .primary{background:var(--accent);color:#052e16}
+    .secondary{background:#e2e8f0;color:#0f172a}
+    .ghost{width:100%;margin-top:10px;background:#0a1220;color:#e9eef7;border:1px solid var(--line)}
+    .preview-box{
+      display:grid;place-items:center;min-height:760px;border:1px solid rgba(154,167,190,.14);border-radius:18px;
+      padding:18px;background:
+        radial-gradient(circle at top left, rgba(34,197,94,.08), transparent 24%),
+        radial-gradient(circle at bottom right, rgba(59,130,246,.08), transparent 22%),
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      overflow:auto;
+    }
+    .preview-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+    .preview-header p{margin:4px 0 0;color:var(--muted);line-height:1.55}
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .card{background:#0a1220;border:1px solid var(--line);border-radius:12px;padding:12px}
+    .card strong{display:block;margin-bottom:6px;font-size:13px;color:#edf2fa}
+    .card span{display:block;font-size:13px;line-height:1.5;color:var(--muted)}
+    .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#0a1220;border:1px solid var(--line);font-size:12px;color:#dce7f6}
+    .small{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+    .hidden-canvas{display:none}
+    @media (max-width:1030px){
+      .grid{grid-template-columns:1fr}
+      .preview-box{min-height:540px}
+    }
+    @media (max-width:720px){
+      .row2,.row3,.actions,.meta{grid-template-columns:1fr}
+      .topbar h1{font-size:28px}
+      .wrap{padding:14px}
+      .preview-header{display:block}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Custom DLS Kit Maker</h1>
+      <p>Create a Dream League Soccer style kit template, upload your own logo, customize the colors and design, then export the final kit as a 512×512 PNG for use with DLS kit links.</p>
+    </div>
+
+    <div class="grid">
+      <aside class="panel">
+        <h2>Kit Settings</h2>
+
+        <div class="group">
+          <h3>Club Details</h3>
+          <div class="field">
+            <label for="teamName">Team Name</label>
+            <input id="teamName" type="text" value="SEO FC" maxlength="18">
+          </div>
+          <div class="field">
+            <label for="sponsorText">Sponsor Text</label>
+            <input id="sponsorText" type="text" value="CUSTOM DLS" maxlength="22">
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="teamTextColor">Team Text Color</label>
+              <input id="teamTextColor" type="color" value="#ffffff">
+            </div>
+            <div class="field">
+              <label for="sponsorTextColor">Sponsor Text Color</label>
+              <input id="sponsorTextColor" type="color" value="#ffffff">
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Kit Colors</h3>
+          <div class="row3">
+            <div class="field">
+              <label for="baseColor">Base</label>
+              <input id="baseColor" type="color" value="#2563eb">
+            </div>
+            <div class="field">
+              <label for="secondaryColor">Secondary</label>
+              <input id="secondaryColor" type="color" value="#0f172a">
+            </div>
+            <div class="field">
+              <label for="accentColor">Accent</label>
+              <input id="accentColor" type="color" value="#f59e0b">
+            </div>
+          </div>
+          <div class="row3">
+            <div class="field">
+              <label for="shortsColor">Shorts</label>
+              <input id="shortsColor" type="color" value="#1e293b">
+            </div>
+            <div class="field">
+              <label for="socksColor">Socks</label>
+              <input id="socksColor" type="color" value="#0f172a">
+            </div>
+            <div class="field">
+              <label for="outlineColor">Trim</label>
+              <input id="outlineColor" type="color" value="#ffffff">
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Design</h3>
+          <div class="field">
+            <label for="pattern">Body Pattern</label>
+            <select id="pattern">
+              <option value="solid">Solid</option>
+              <option value="stripes">Vertical Stripes</option>
+              <option value="hoops">Horizontal Hoops</option>
+              <option value="sash">Diagonal Sash</option>
+              <option value="split">Half and Half</option>
+              <option value="gradient">Gradient Fade</option>
+            </select>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="collarStyle">Collar</label>
+              <select id="collarStyle">
+                <option value="crew">Crew Neck</option>
+                <option value="vneck">V-Neck</option>
+                <option value="polo">Polo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="accentMode">Accent Placement</label>
+              <select id="accentMode">
+                <option value="trim">Trim Only</option>
+                <option value="chestband">Chest Band</option>
+                <option value="sleevebands">Sleeve Bands</option>
+                <option value="bottom">Bottom Band</option>
+              </select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="stripeOpacity">Pattern Strength</label>
+              <input id="stripeOpacity" type="number" min="5" max="100" value="32">
+            </div>
+            <div class="field">
+              <label for="logoScale">Logo Size</label>
+              <input id="logoScale" type="number" min="20" max="120" value="52">
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Club Logo</h3>
+          <div class="field">
+            <label for="logoUpload">Upload Logo (PNG/JPG/WebP)</label>
+            <input id="logoUpload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+          </div>
+          <div class="small">The uploaded logo will be placed on the shirt chest and included in the exported 512×512 kit image.</div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="downloadPng">Download 512×512 PNG</button>
+          <button class="secondary" id="downloadSvg">Download SVG</button>
+        </div>
+        <button class="ghost" id="copyInstructions">Copy DLS Import Steps</button>
+        <button class="ghost" id="randomize">Randomize Design</button>
+        <button class="ghost" id="reset">Reset</button>
+      </aside>
+
+      <main class="panel">
+        <div class="preview-header">
+          <div>
+            <h2>Template Preview</h2>
+            <p>This export is designed in a DLS-style square template format. Download the PNG, upload it to image hosting that provides a direct image URL, then paste that direct PNG link inside Dream League Soccer.</p>
+          </div>
+          <span class="pill">Export size: 512×512</span>
+        </div>
+
+        <div class="preview-box">
+          <svg id="templateSvg" width="700" height="700" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="Custom DLS Kit Template Preview" role="img">
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" x2="0" y1="0" y2="1">
+                <stop id="gradStop1" offset="0%" stop-color="#2563eb" />
+                <stop id="gradStop2" offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+              <clipPath id="torsoClip">
+                <path d="M176 92 L204 68 H308 L336 92 L382 118 L366 170 L340 156 L340 310 L172 310 L172 156 L146 170 L130 118 Z"/>
+              </clipPath>
+              <clipPath id="leftSleeveClip">
+                <path d="M130 118 L176 92 L172 156 L146 170 Z"/>
+              </clipPath>
+              <clipPath id="rightSleeveClip">
+                <path d="M336 92 L382 118 L366 170 L340 156 Z"/>
+              </clipPath>
+              <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="8" stdDeviation="8" flood-opacity=".16"/>
+              </filter>
+            </defs>
+
+            <rect width="512" height="512" fill="#ffffff"/>
+
+            <g filter="url(#softShadow)">
+              <g id="bodyGroup">
+                <path id="torsoBase" d="M176 92 L204 68 H308 L336 92 L382 118 L366 170 L340 156 L340 310 L172 310 L172 156 L146 170 L130 118 Z" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                <path id="leftSleeve" d="M130 118 L176 92 L172 156 L146 170 Z" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                <path id="rightSleeve" d="M336 92 L382 118 L366 170 L340 156 Z" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                <g id="bodyPattern" clip-path="url(#torsoClip)"></g>
+                <g id="bodyAccent" clip-path="url(#torsoClip)"></g>
+                <g id="leftSleeveAccent" clip-path="url(#leftSleeveClip)"></g>
+                <g id="rightSleeveAccent" clip-path="url(#rightSleeveClip)"></g>
+                <g id="collarGroup"></g>
+
+                <text id="teamNameText" x="256" y="168" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="#ffffff" letter-spacing="1">SEO FC</text>
+                <text id="sponsorTextEl" x="256" y="212" text-anchor="middle" font-size="23" font-family="Arial, Helvetica, sans-serif" font-weight="800" fill="#ffffff">CUSTOM DLS</text>
+                <image id="logoImage" x="184" y="183" width="52" height="52" preserveAspectRatio="xMidYMid meet" href="" visibility="hidden"></image>
+              </g>
+
+              <g id="shortsGroup">
+                <path id="shortsShape" d="M184 310 H328 L316 398 H272 L256 360 L240 398 H196 Z" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+                <path id="shortsStripeLeft" d="M198 318 H212 L204 388 H190 Z" fill="#ffffff" opacity=".2"/>
+                <path id="shortsStripeRight" d="M300 318 H314 L322 388 H308 Z" fill="#ffffff" opacity=".2"/>
+              </g>
+
+              <g id="socksGroup">
+                <path id="leftSock" d="M208 398 H238 L234 460 H204 L198 434 Z" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                <path id="rightSock" d="M274 398 H304 L314 434 L308 460 H278 Z" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                <path id="leftSockBand" d="M206 414 H236 V424 H202 Z" fill="#f59e0b"/>
+                <path id="rightSockBand" d="M276 414 H310 V424 H278 Z" fill="#f59e0b"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="meta">
+          <div class="card">
+            <strong>How to use in DLS</strong>
+            <span>Export the 512×512 PNG, upload it to any image host that gives a direct .png link, then paste that direct image URL into Dream League Soccer.</span>
+          </div>
+          <div class="card">
+            <strong>Best file type</strong>
+            <span>Use PNG for sharper text and logos. SVG export is included if you want to edit the design further before hosting it.</span>
+          </div>
+          <div class="card">
+            <strong>Important</strong>
+            <span>DLS imports the final image URL, not this tool page. You still need to host the exported PNG on a direct-link image URL.</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <canvas id="exportCanvas" width="512" height="512" class="hidden-canvas"></canvas>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const els = {
+      teamName: $('teamName'),
+      sponsorText: $('sponsorText'),
+      teamTextColor: $('teamTextColor'),
+      sponsorTextColor: $('sponsorTextColor'),
+      baseColor: $('baseColor'),
+      secondaryColor: $('secondaryColor'),
+      accentColor: $('accentColor'),
+      shortsColor: $('shortsColor'),
+      socksColor: $('socksColor'),
+      outlineColor: $('outlineColor'),
+      pattern: $('pattern'),
+      collarStyle: $('collarStyle'),
+      accentMode: $('accentMode'),
+      stripeOpacity: $('stripeOpacity'),
+      logoScale: $('logoScale'),
+      logoUpload: $('logoUpload'),
+      downloadPng: $('downloadPng'),
+      downloadSvg: $('downloadSvg'),
+      copyInstructions: $('copyInstructions'),
+      randomize: $('randomize'),
+      reset: $('reset'),
+      templateSvg: $('templateSvg'),
+      exportCanvas: $('exportCanvas'),
+      torsoBase: $('torsoBase'),
+      leftSleeve: $('leftSleeve'),
+      rightSleeve: $('rightSleeve'),
+      teamNameText: $('teamNameText'),
+      sponsorTextEl: $('sponsorTextEl'),
+      logoImage: $('logoImage'),
+      bodyPattern: $('bodyPattern'),
+      bodyAccent: $('bodyAccent'),
+      leftSleeveAccent: $('leftSleeveAccent'),
+      rightSleeveAccent: $('rightSleeveAccent'),
+      collarGroup: $('collarGroup'),
+      shortsShape: $('shortsShape'),
+      leftSock: $('leftSock'),
+      rightSock: $('rightSock'),
+      leftSockBand: $('leftSockBand'),
+      rightSockBand: $('rightSockBand'),
+      shortsStripeLeft: $('shortsStripeLeft'),
+      shortsStripeRight: $('shortsStripeRight'),
+      gradStop1: $('gradStop1'),
+      gradStop2: $('gradStop2')
+    };
+
+    let logoDataUrl = '';
+
+    const defaults = {
+      teamName: 'SEO FC',
+      sponsorText: 'CUSTOM DLS',
+      teamTextColor: '#ffffff',
+      sponsorTextColor: '#ffffff',
+      baseColor: '#2563eb',
+      secondaryColor: '#0f172a',
+      accentColor: '#f59e0b',
+      shortsColor: '#1e293b',
+      socksColor: '#0f172a',
+      outlineColor: '#ffffff',
+      pattern: 'solid',
+      collarStyle: 'crew',
+      accentMode: 'trim',
+      stripeOpacity: 32,
+      logoScale: 52
+    };
+
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+    function hexToRgb(hex){
+      const v = hex.replace('#','');
+      const full = v.length===3 ? v.split('').map(c=>c+c).join('') : v;
+      const n = parseInt(full,16);
+      return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
+    }
+    function shade(hex, amt){
+      const {r,g,b}=hexToRgb(hex);
+      const c = v => clamp(v,0,255);
+      return '#' + [c(r+amt), c(g+amt), c(b+amt)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    }
+    function rect(x,y,w,h,fill,opacity=1){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" opacity="${opacity}"></rect>`}
+    function path(d,fill,opacity=1){return `<path d="${d}" fill="${fill}" opacity="${opacity}"></path>`}
+
+    function renderPattern(type, accent, strength){
+      const opacity = clamp(Number(strength)||32,5,100)/100;
+      if(type==='stripes'){
+        return [
+          rect(188,92,18,218,accent,opacity),
+          rect(222,92,18,218,accent,opacity),
+          rect(256,92,18,218,accent,opacity),
+          rect(290,92,18,218,accent,opacity),
+          rect(324,92,18,218,accent,opacity)
+        ].join('');
+      }
+      if(type==='hoops'){
+        return [
+          rect(172,126,168,22,accent,opacity),
+          rect(172,168,168,22,accent,opacity),
+          rect(172,210,168,22,accent,opacity),
+          rect(172,252,168,22,accent,opacity)
+        ].join('');
+      }
+      if(type==='sash') return path('M144 290 L184 322 L370 82 L330 56 Z',accent,opacity+.1);
+      if(type==='split') return rect(256,90,84,222,accent,opacity);
+      if(type==='gradient'){
+        els.torsoBase.setAttribute('fill','url(#bodyGrad)');
+        els.gradStop1.setAttribute('stop-color', shade(els.baseColor.value, 18));
+        els.gradStop2.setAttribute('stop-color', shade(els.baseColor.value, -60));
+        return rect(172,90,168,130,accent,opacity*.32);
+      }
+      return '';
+    }
+
+    function renderAccent(mode, accent){
+      let body='', left='', right='';
+      if(mode==='trim'){
+        body += rect(172,154,168,6,accent,.96);
+        body += rect(172,306,168,6,accent,.96);
+      }else if(mode==='chestband'){
+        body += rect(172,194,168,20,accent,.92);
+      }else if(mode==='sleevebands'){
+        left += rect(132,142,40,8,accent,.96);
+        right += rect(340,142,40,8,accent,.96);
+      }else if(mode==='bottom'){
+        body += rect(172,286,168,24,accent,.92);
+      }
+      return {body,left,right};
+    }
+
+    function renderCollar(style, accent, secondary, outline){
+      if(style==='vneck'){
+        return `
+          <path d="M205 68 H307 L290 106 L256 126 L222 106 Z" fill="${accent}" stroke="${outline}" stroke-width="1.5"></path>
+          <path d="M226 74 L256 102 L286 74" fill="none" stroke="${secondary}" stroke-width="8" stroke-linejoin="round"></path>
+        `;
+      }
+      if(style==='polo'){
+        return `
+          <path d="M206 68 H306 L322 92 L298 104 L276 78 H236 L214 104 L190 92 Z" fill="${accent}" stroke="${outline}" stroke-width="1.5"></path>
+          <path d="M236 78 L256 106 L276 78" fill="none" stroke="${secondary}" stroke-width="5"></path>
+        `;
+      }
+      return `
+        <ellipse cx="256" cy="88" rx="44" ry="18" fill="${accent}" stroke="${outline}" stroke-width="1.5"></ellipse>
+        <ellipse cx="256" cy="91" rx="25" ry="10" fill="${secondary}"></ellipse>
+      `;
+    }
+
+    function updateLogo(){
+      const size = clamp(Number(els.logoScale.value)||52,20,120);
+      els.logoImage.setAttribute('width', size);
+      els.logoImage.setAttribute('height', size);
+      els.logoImage.setAttribute('x', 184 + (52-size)/2);
+      els.logoImage.setAttribute('y', 183 + (52-size)/2);
+      if(logoDataUrl){
+        els.logoImage.setAttributeNS('http://www.w3.org/1999/xlink','href',logoDataUrl);
+        els.logoImage.setAttribute('href',logoDataUrl);
+        els.logoImage.setAttribute('visibility','visible');
+      } else {
+        els.logoImage.setAttribute('visibility','hidden');
+      }
+    }
+
+    function update(){
+      const teamName = (els.teamName.value.trim() || 'SEO FC').toUpperCase();
+      const sponsorText = (els.sponsorText.value.trim() || 'CUSTOM DLS').toUpperCase();
+      const baseColor = els.baseColor.value;
+      const secondaryColor = els.secondaryColor.value;
+      const accentColor = els.accentColor.value;
+      const shortsColor = els.shortsColor.value;
+      const socksColor = els.socksColor.value;
+      const outlineColor = els.outlineColor.value;
+
+      els.teamNameText.textContent = teamName;
+      els.sponsorTextEl.textContent = sponsorText;
+      els.teamNameText.setAttribute('fill', els.teamTextColor.value);
+      els.sponsorTextEl.setAttribute('fill', els.sponsorTextColor.value);
+      els.leftSleeve.setAttribute('fill', secondaryColor);
+      els.rightSleeve.setAttribute('fill', secondaryColor);
+      els.leftSleeve.setAttribute('stroke', outlineColor);
+      els.rightSleeve.setAttribute('stroke', outlineColor);
+      els.torsoBase.setAttribute('stroke', outlineColor);
+      els.torsoBase.setAttribute('fill', baseColor);
+      els.shortsShape.setAttribute('fill', shortsColor);
+      els.shortsShape.setAttribute('stroke', outlineColor);
+      els.leftSock.setAttribute('fill', socksColor);
+      els.rightSock.setAttribute('fill', socksColor);
+      els.leftSock.setAttribute('stroke', outlineColor);
+      els.rightSock.setAttribute('stroke', outlineColor);
+      els.leftSockBand.setAttribute('fill', accentColor);
+      els.rightSockBand.setAttribute('fill', accentColor);
+      els.shortsStripeLeft.setAttribute('fill', outlineColor);
+      els.shortsStripeRight.setAttribute('fill', outlineColor);
+
+      const patternType = els.pattern.value;
+      els.bodyPattern.innerHTML = renderPattern(patternType, accentColor, els.stripeOpacity.value);
+      if(patternType !== 'gradient') els.torsoBase.setAttribute('fill', baseColor);
+      const accent = renderAccent(els.accentMode.value, accentColor);
+      els.bodyAccent.innerHTML = accent.body;
+      els.leftSleeveAccent.innerHTML = accent.left;
+      els.rightSleeveAccent.innerHTML = accent.right;
+      els.collarGroup.innerHTML = renderCollar(els.collarStyle.value, accentColor, secondaryColor, outlineColor);
+      updateLogo();
+    }
+
+    function randomChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function randomize(){
+      const palettes = [
+        ['#2563eb','#0f172a','#f59e0b','#1e293b','#0f172a','#ffffff'],
+        ['#b91c1c','#111827','#f8fafc','#0f172a','#7f1d1d','#ffffff'],
+        ['#065f46','#f8fafc','#111827','#064e3b','#022c22','#ffffff'],
+        ['#111827','#2563eb','#e5e7eb','#1f2937','#0f172a','#ffffff'],
+        ['#7c2d12','#fef3c7','#1f2937','#78350f','#92400e','#ffffff'],
+        ['#4c1d95','#e9d5ff','#f59e0b','#312e81','#3730a3','#ffffff']
+      ];
+      const p = randomChoice(palettes);
+      els.baseColor.value = p[0];
+      els.secondaryColor.value = p[1];
+      els.accentColor.value = p[2];
+      els.shortsColor.value = p[3];
+      els.socksColor.value = p[4];
+      els.outlineColor.value = p[5];
+      els.pattern.value = randomChoice(['solid','stripes','hoops','sash','split','gradient']);
+      els.collarStyle.value = randomChoice(['crew','vneck','polo']);
+      els.accentMode.value = randomChoice(['trim','chestband','sleevebands','bottom']);
+      els.stripeOpacity.value = randomChoice([18,24,28,32,36,42,50]);
+      update();
+    }
+
+    function resetAll(){
+      Object.entries(defaults).forEach(([k,v]) => { els[k].value = v; });
+      logoDataUrl = '';
+      els.logoUpload.value = '';
+      update();
+    }
+
+    function svgToString(){
+      const clone = els.templateSvg.cloneNode(true);
+      clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+      return new XMLSerializer().serializeToString(clone);
+    }
+
+    function downloadSvg(){
+      const source = svgToString();
+      const blob = new Blob([source], {type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'custom-dls-kit-template.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadPng(){
+      const source = svgToString();
+      const blob = new Blob([source], {type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function(){
+        const canvas = els.exportCanvas;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,512,512);
+        const png = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = png;
+        a.download = 'custom-dls-kit-template.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    async function copyInstructions(){
+      const text = 'How to import your kit into Dream League Soccer:\n1. Download the 512x512 PNG from this tool.\n2. Upload the PNG to an image host that gives a direct image link ending in .png.\n3. Copy that direct PNG URL.\n4. Open Dream League Soccer, go to Customize Team > Edit Kit > Download.\n5. Paste the direct PNG link and confirm.';
+      try{
+        await navigator.clipboard.writeText(text);
+        const old = els.copyInstructions.textContent;
+        els.copyInstructions.textContent = 'Import Steps Copied';
+        setTimeout(()=>els.copyInstructions.textContent = old, 1800);
+      }catch(e){
+        alert(text);
+      }
+    }
+
+    els.logoUpload.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if(!file) { logoDataUrl=''; update(); return; }
+      const reader = new FileReader();
+      reader.onload = ev => { logoDataUrl = ev.target.result; update(); };
+      reader.readAsDataURL(file);
+    });
+
+    [
+      'teamName','sponsorText','teamTextColor','sponsorTextColor','baseColor','secondaryColor','accentColor',
+      'shortsColor','socksColor','outlineColor','pattern','collarStyle','accentMode','stripeOpacity','logoScale'
+    ].forEach(id => els[id].addEventListener('input', update));
+
+    els.downloadPng.addEventListener('click', downloadPng);
+    els.downloadSvg.addEventListener('click', downloadSvg);
+    els.copyInstructions.addEventListener('click', copyInstructions);
+    els.randomize.addEventListener('click', randomize);
+    els.reset.addEventListener('click', resetAll);
+
+    update();
+  </script>
+</body>
+</html>
